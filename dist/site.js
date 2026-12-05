@@ -62,11 +62,12 @@ slides.forEach((slide, index) => slide.addEventListener('click', () => {
   photo.showModal();
 }));
 function moveFilm(direction) {
-  const step = slides[1].offsetLeft - slides[0].offsetLeft;
+  const x = film.scrollLeft;
   const end = film.scrollWidth - film.clientWidth;
-  let target = Math.round(film.scrollLeft / step + direction) * step;
-  if (direction > 0 && film.scrollLeft >= end - 2) target = 0;
-  if (direction < 0 && film.scrollLeft <= 2) target = end;
+  const stops = slides.map(slide => slide.offsetLeft);
+  const target = direction > 0
+    ? (x >= end - 2 ? 0 : stops.find(left => left > x + 2) ?? end)
+    : (x <= 2 ? end : stops.reverse().find(left => left < x - 2) ?? 0);
   film.scrollTo({left: target, behavior: 'instant'});
 }
 for (const [selector, delta] of [['.prev', -1], ['.next', 1]]) {
