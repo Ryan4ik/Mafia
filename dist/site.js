@@ -43,3 +43,46 @@ dialog.addEventListener('close', () => {
   sound.hidden = true;
   player.replaceChildren();
 });
+const film = document.querySelector('.film');
+const slides = Array.from(film.querySelectorAll('.slide'));
+const photo = document.querySelector('#photo');
+const fullImage = photo.querySelector('img');
+const counter = photo.querySelector('.gallery-nav span');
+let currentPhoto = 0;
+
+function showPhoto(index) {
+  currentPhoto = (index + slides.length) % slides.length;
+  const image = slides[currentPhoto].querySelector('img');
+  fullImage.src = image.src;
+  fullImage.alt = image.alt;
+  counter.textContent = (currentPhoto + 1) + ' / ' + slides.length;
+}
+slides.forEach((slide, index) => slide.addEventListener('click', () => {
+  showPhoto(index);
+  photo.showModal();
+}));
+function moveFilm(direction) {
+  const step = slides[1].offsetLeft - slides[0].offsetLeft;
+  const end = film.scrollWidth - film.clientWidth;
+  let target = Math.round(film.scrollLeft / step + direction) * step;
+  if (direction > 0 && film.scrollLeft >= end - 2) target = 0;
+  if (direction < 0 && film.scrollLeft <= 2) target = end;
+  film.scrollTo({left: target, behavior: 'instant'});
+}
+for (const [selector, delta] of [['.prev', -1], ['.next', 1]]) {
+  document.querySelector('.gallery ' + selector).onclick = () => moveFilm(delta);
+  photo.querySelector(selector).onclick = () => showPhoto(currentPhoto + delta);
+}
+photo.querySelector('.photo-close').onclick = () => photo.close();
+photo.onkeydown = e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    showPhoto(currentPhoto + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+};
+let touchX;
+fullImage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive:true});
+fullImage.addEventListener('touchend', e => {
+  const distance = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(distance) > 45) showPhoto(currentPhoto + (distance < 0 ? 1 : -1));
+});
