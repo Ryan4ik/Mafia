@@ -1,3 +1,37 @@
+const portraits = [...document.querySelectorAll('.face')];
+const deck = document.querySelector('.deck');
+let front = 0;
+function deal(step) {
+  front = (front + step + portraits.length) % portraits.length;
+  portraits.forEach((card,i) => {
+    const pos = (i - front + portraits.length) % portraits.length;
+    card.dataset.pos = pos;
+    card.setAttribute('aria-hidden',pos !== 0);
+  });
+  deck.querySelector('span').textContent = String(front+1).padStart(2,'0');
+}
+deal(0);
+deck.querySelectorAll('button').forEach((btn,i) => btn.onclick = () => deal(i ? 1 : -1));
+const fan = deck.querySelector('.fan');
+let startX;
+fan.onpointerdown = e => { startX = e.clientX; fan.setPointerCapture(e.pointerId); };
+fan.onpointerup = e => deal(e.clientX-startX>35 ? -1 : 1);
+const menu = document.querySelector('.menu');
+function toggle(open) {
+  menu.setAttribute('aria-expanded',open);
+  menu.textContent = open ? '×' : '☰';
+  document.querySelector('header').classList.toggle('open',open);
+}
+document.addEventListener('click',e => toggle(e.target===menu && menu.getAttribute('aria-expanded')==='false'));
+document.addEventListener('keydown',e => { if (e.key==='Escape') toggle(false); });
+const choices = [...document.querySelectorAll('article')];
+function selectEvent(index) {
+  choices.forEach((item,i) => item.querySelector('button').setAttribute('aria-expanded',i===index));
+  document.querySelector('.event-image img').src = choices[index].querySelector('img').src;
+}
+choices.forEach((item,i) => item.querySelector('button').onclick = () => selectEvent(i));
+document.querySelectorAll('nav a[href="#events"]').forEach((link,i) => link.onclick=()=>selectEvent(i));
+selectEvent(0);
 const dialog = document.querySelector('#video');
 const player = document.querySelector('#player');
 const original = document.querySelector('#original');
